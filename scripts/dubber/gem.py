@@ -45,7 +45,13 @@ def ask(prompt, seg, sr=SR):
     return '(no response)'
 
 def heard(lang, seg):
-    """Word-for-word transcript of a short piece of audio."""
+    """Word-for-word transcript of a short piece of audio, in the language's own script."""
     name = LANGS[lang]['name']
-    return ' '.join(ask(f'Transcribe this {name} audio VERBATIM exactly as spoken, in native script. Pay close attention '
-                        'to every word and its ending. Do not correct anything. Output only the transcript.', seg).split())
+    prompt = (f'Transcribe this {name} audio VERBATIM exactly as spoken, in native script. Pay close attention '
+              'to every word and its ending. Do not correct anything. Output only the transcript.')
+    for attempt in range(3):
+        extra = f' Write every {name} word in {name} script, never in Latin letters.' if attempt else ''
+        text = ' '.join(ask(prompt + extra, seg).split())
+        letters = [c for c in text if c.isalpha()]
+        if sum(c.isascii() for c in letters) <= 0.5*len(letters): break      # not romanised
+    return text
