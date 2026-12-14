@@ -32,6 +32,8 @@ Then edit `jobs/<job>/job.json`:
 - `end_card`: leave `"auto"`; set `false` if the video has no CTA card.
 
 ## 3. Translate
+First read `LESSONS.md` (problems met before) and `PHRASES.md` (wording that passed) in this skill's folder.
+When you learn something new, add it to `LESSONS.md`, commit and push.
 Write `jobs/<job>/translations/<lang>.txt`, one translated line per line of `lines`, UTF-8.
 - Natural spoken style, as people talk, not textbook. Keep common English words (message, button, app) in native script.
 - Keep it as short as the original: short lines avoid speed-ups.
