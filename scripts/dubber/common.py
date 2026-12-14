@@ -8,6 +8,11 @@ CONFIG = json.loads((ROOT / 'config.json').read_text(encoding='utf-8'))
 LANGS = CONFIG['languages']
 SR = 24000                                   # sample rate of Gemini speech
 
+try:                                         # a fresh python.org install on Mac has no certificates of its own
+    import certifi; os.environ.setdefault('SSL_CERT_FILE', certifi.where())
+except ImportError:
+    pass
+
 for _s in (sys.stdout, sys.stderr):          # Windows consoles default to a code page that cannot print Indic text
     try: _s.reconfigure(encoding='utf-8')
     except Exception: pass
