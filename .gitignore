@@ -1,0 +1,24 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# videos, audio, downloads and everything generated
+jobs/*
+!jobs/README.md
+assets/cta/*
+!assets/cta/README.md
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.png
+*.jpg
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

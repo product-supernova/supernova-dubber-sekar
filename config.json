@@ -1,0 +1,23 @@
+{
+  "voices": {"male": "Achird", "female": "Despina", "female_2": ""},
+  "models": {"speech": "gemini-3.8-flash-tts", "check": "gemini-2.5-flash"},
+  "languages": {
+    "hi": {"name": "Hindi",     "locale": "hi-IN", "notion_code": "HSM"},
+    "ta": {"name": "Tamil",     "locale": "ta-IN", "notion_code": "TN"},
+    "te": {"name": "Telugu",    "locale": "te-IN", "notion_code": "TL"},
+    "kn": {"name": "Kannada",   "locale": "kn-IN", "notion_code": "KA"},
+    "ml": {"name": "Malayalam", "locale": "ml-IN", "notion_code": "ML"},
+    "mr": {"name": "Marathi",   "locale": "mr-IN", "notion_code": "MT"},
+    "bn": {"name": "Bengali",   "locale": "bn-IN", "notion_code": "BN"}
+  },
+  "cta_drive_folder": "https://drive.google.com/drive/folders/1uNgM0jvlG3t73flDxqADgZsldOXxS6lQ",
+  "cta_files": {
+    "hi": {"drive_id": "10TLt60anoSvy880L29Zw1OlLbL9g9dm8", "bytes": 118756595},
+    "ta": {"drive_id": "1hA-gmcV1qp3Llju3hplIY_IEPf-DW3H1", "bytes": 118785764},
+    "te": {"drive_id": "1RZR1iU7euhqvmK_6QQ6qGRnEr5ItCFAB", "bytes": 118790552},
+    "kn": {"drive_id": "1lXepsYY3bCmc7XA-8mWuPk2oy6H_Mgc4", "bytes": 118622763},
+    "ml": {"drive_id": "1nBuB4FKj31sYAzE1P6RJzMZpiqk7c2wj", "bytes": 118616352},
+    "mr": {"drive_id": "1LHyj8vDwLLpQpB4X8z7J-CEDMN_hERjb", "bytes": 118786126},
+    "bn": {"drive_id": "1YKGIUxWawBFvpKtE4ZOJDHkmgVlO184A", "bytes": 118663567}
+  }
+}

@@ -1,0 +1,7 @@
+# Python 3.9 to 3.12 (3.11 recommended on Windows)
+numpy>=2.0,<3
+pillow>=11
+imageio-ffmpeg==0.6.0
+demucs==4.0.1
+torch==2.8.0
+torchaudio==2.8.0
