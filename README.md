@@ -34,5 +34,5 @@ Before you start: `git pull`. After you change scripts or rules: commit and push
 **Never commit** `.env`, videos or audio. `.gitignore` already blocks them; do not force-add.
 
 ## Status
-Built from a workflow used on a Mac. **Not yet tested on Windows**, and these rewritten scripts have not yet
-dubbed a full video end to end. Nobody has checked pronunciation by ear automatically: a native speaker should listen.
+Tested end to end on an Apple silicon Mac (one Hindi to Tamil dub). **Not yet tested on Windows or an Intel Mac.**
+The checks compare transcripts, not sound: a native speaker should listen for pronunciation.

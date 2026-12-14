@@ -4,7 +4,7 @@ For each language and speaker: several takes of that speaker's whole script (kee
 ranked by length and by how closely a re-transcription matches, then cut into lines at pauses.
 work/select_<lang>.json maps line number -> [take file, start, end] and is the only record used for mixing.
 """
-import os
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from .common import LANGS, SR, rd, wr, clean, frames, thresh, tighten, sim, norm
@@ -13,8 +13,9 @@ from . import gem
 POOL = 3                                     # more parallel speech calls return empty answers
 
 def take(job, lang, name, text, voice):
-    """Record (or reuse) one take and return it cleaned."""
-    p = job.work/'takes'/f'{lang}_{name}.wav'
+    """Record one take and return it cleaned. A take is reused only if the text and voice are unchanged."""
+    tag = hashlib.sha1(f'{voice}\n{text}'.encode('utf-8')).hexdigest()[:8]
+    p = job.work/'takes'/f'{lang}_{name}_{tag}.wav'
     if not p.exists():
         wr(p, clean(gem.speak(text, lang, voice)))
     return p, rd(p)
