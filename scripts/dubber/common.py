@@ -97,15 +97,13 @@ def frames(x, h): return np.array([np.sqrt(np.mean(x[i:i+h]**2)) for i in range(
 def thresh(x): return max(150, 0.06*float(np.sqrt(np.mean(x**2))))
 
 def clean(x):
-    """Gemini speech ends with a short noise burst; cut it off."""
-    h = SR//50; r = frames(x, h); j = len(r)-1; run = 0
-    while j > 0:
-        if r[j] < 200: run += 1
-        else:
-            if run >= 5: break
-            run = 0
-        j -= 1
-    return x[:(j+4)*h] if j > 0 else x
+    """Gemini speech usually ends with a full-volume double beep: 50 ms, 30 ms gap, 90 ms (the last 0.17 s).
+    Remove exactly that pattern. Never trim back to an earlier pause: that cuts off real speech."""
+    h = SR//100
+    if len(x) < 20*h: return x
+    r = frames(x[-17*h:], h)
+    beep = r[-9:].min() > 10000 and r[-12:-9].max() < 2000 and r[-16:-12].min() > 10000
+    return x[:-17*h] if beep else x
 
 def fade(x, ms=8):
     n = int(SR*ms/1000); x = x.copy()
