@@ -43,6 +43,14 @@ In app lists, check **every** name. Gmail in particular gets dropped.
 - A line recorded on its own comes out slower than inside the full script.
 - Changing wording changes the length of the recording: check timing again.
 
+## Batches of reels
+- Reels made in one batch often share a voiceover (same script, different opening shots). Compare the
+  `work/orig_voice.wav` files first. If they match, record once, copy `work/takes` and `work/select_*.json`
+  to the other jobs, shift their line starts by the offset between the two voices, then only `mix`, `build`
+  and `verify`. No new speech calls are made for unchanged lines.
+- Check the download number on each original's end card against the CTA clips in `assets/cta`. If they
+  differ, tell the user before delivering.
+
 ## Sound effects
 - There is usually no effects file, so effects are separated from the video. Some come out weaker: say so.
 - If the user supplies the real effects file, save it over `jobs/<job>/work/effects.wav` (48 kHz stereo WAV)
@@ -55,6 +63,7 @@ In app lists, check **every** name. Gmail in particular gets dropped.
 - HTTP 403 "unregistered callers" means the key is empty. 400 or 401 means the key is wrong.
   Check by status only; never print the key.
 - Do not send `system_instruction` to the speech model (HTTP 400).
+- A speech reply can arrive with no audio in it; `gem.speak` retries, so only a repeated failure matters.
 
 ## Delivery notes
 - Notion sub-items are linked through the "Related back to Task manager" relation; the title property's name is

@@ -25,9 +25,14 @@ def speak(text, lang, voice):
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                 "languageCode": LANGS[lang]['locale'], "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    d = _post(CONFIG['models']['speech'], body)
-    pcm = base64.b64decode(d['candidates'][0]['content']['parts'][0]['inlineData']['data'])
-    return np.frombuffer(pcm, np.int16).astype(np.float32)
+    for a in range(5):                             # the service sometimes answers without audio when busy
+        d = _post(CONFIG['models']['speech'], body)
+        try:
+            pcm = base64.b64decode(d['candidates'][0]['content']['parts'][0]['inlineData']['data'])
+            return np.frombuffer(pcm, np.int16).astype(np.float32)
+        except (KeyError, IndexError):
+            time.sleep(5*(a+1))
+    raise RuntimeError(f'Gemini returned no audio 5 times ({lang}, voice {voice}). Run the command again later.')
 
 def ask(prompt, seg, sr=SR):
     pad = np.zeros(sr//2, np.float32); bio = io.BytesIO()

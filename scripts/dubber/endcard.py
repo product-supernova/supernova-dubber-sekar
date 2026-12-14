@@ -24,8 +24,11 @@ def cta_frames(lang):
     f = np.frombuffer(raw, np.uint8)
     return f.reshape(24, H*2, W*2, 3)
 
-def _stream(video, fmt, size):
-    pr = subprocess.Popen([FF, '-loglevel', 'quiet', '-i', str(video), '-map', '0:v:0', '-f', 'rawvideo', '-pix_fmt', fmt, '-'], stdout=subprocess.PIPE)
+def _stream(video, fmt, w, h):
+    """Frames at w x h. Scales only when the video is another size (a 720x1280 reel is measured at 1080x1920)."""
+    i_ = info(video); size = w*h*3 if fmt == 'rgb24' else w*h*3//2
+    scale = [] if (i_['width'], i_['height']) == (w, h) else ['-vf', f'scale={w}:{h}:flags=lanczos']
+    pr = subprocess.Popen([FF, '-loglevel', 'quiet', '-i', str(video), '-map', '0:v:0'] + scale + ['-f', 'rawvideo', '-pix_fmt', fmt, '-'], stdout=subprocess.PIPE)
     try:
         while True:
             b = pr.stdout.read(size)
@@ -34,9 +37,9 @@ def _stream(video, fmt, size):
     finally:
         pr.kill(); pr.wait()
 
-def yuv_frames(video): return _stream(video, 'yuv420p', W*H*3//2)
+def yuv_frames(video, w=W, h=H): return _stream(video, 'yuv420p', w, h)
 def rgb_frames(video):
-    for f in _stream(video, 'rgb24', W*H*3): yield f.reshape(H, W, 3)
+    for f in _stream(video, 'rgb24', W, H): yield f.reshape(H, W, 3)
 
 def to_yuv(rgb):
     f = rgb.astype(np.float32); r, g, b = f[..., 0], f[..., 1], f[..., 2]
@@ -72,7 +75,7 @@ def render(cta, p, k, limit=None):
 def analyse(video, source_lang):
     """Returns None when the video has no full-screen CTA card."""
     i_ = info(video)
-    if (i_['width'], i_['height']) != (W, H): raise SystemExit('End-card swap expects a 1080x1920 video.')
+    if i_['width']*H != i_['height']*W: raise SystemExit('End-card swap expects a 9:16 video.')
     cta = cta_frames(source_lang)
     ref = _badges(np.asarray(Image.fromarray(cta[0]).resize((W, H), Image.LANCZOS))); rw = ref[1]-ref[0]+1
     flat, boxes = [], []

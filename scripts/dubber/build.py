@@ -2,6 +2,7 @@
 import os, shutil, subprocess
 from pathlib import Path
 import numpy as np
+from PIL import Image
 from .common import LANGS, env, rd, wr
 from .media import FF, info, audio, run
 from . import endcard as ec
@@ -32,14 +33,17 @@ def build(job, lang):
         run(['-y', '-loglevel', 'error', '-i', job.video, '-i', track, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy'] + aac + [out])
     else:
         cta = ec.cta_frames(lang); limit = (540-ec.EDGE)/ec.half_width(cta)
+        w, h = i_['width'], i_['height']                    # the output keeps the reel's own size
         tags = ['-vf', 'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv'] if i_['bt709'] else []
-        enc = subprocess.Popen([FF, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', f'{ec.W}x{ec.H}', '-r', i_['rate'], '-i', '-',
+        enc = subprocess.Popen([FF, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', f'{w}x{h}', '-r', i_['rate'], '-i', '-',
                                 '-i', str(track), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264'] + tags +
                                ['-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high'] + aac + [str(out)], stdin=subprocess.PIPE)
         scene = None
-        for n, f in enumerate(ec.yuv_frames(job.video)):
+        for n, f in enumerate(ec.yuv_frames(job.video, w, h)):
             if n < p['first']: scene = f; enc.stdin.write(f.tobytes()); continue
-            k = n-p['first']; card = ec.to_yuv(ec.render(cta, p, k, limit))
+            k = n-p['first']; rgb = ec.render(cta, p, k, limit)
+            if (w, h) != (ec.W, ec.H): rgb = np.asarray(Image.fromarray(rgb).resize((w, h), Image.LANCZOS))
+            card = ec.to_yuv(rgb)
             a = p['shares'][k] if k < len(p['shares']) else 1.0
             if a < 1: card = np.rint((1-a)*scene + a*card).astype(np.uint8)
             enc.stdin.write(card.tobytes())
