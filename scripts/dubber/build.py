@@ -32,17 +32,20 @@ def build(job, lang):
     if p is None:                                           # no end card: picture copied untouched
         run(['-y', '-loglevel', 'error', '-i', job.video, '-i', track, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy'] + aac + [out])
     else:
-        cta = ec.cta_frames(lang); limit = (540-ec.EDGE)/ec.half_width(cta)
         w, h = i_['width'], i_['height']                    # the output keeps the reel's own size
+        cta = ec.cta_frames(lang); limit = (min(ec.W, w*ec.H/h)/2-ec.EDGE)/ec.half_width(cta)   # taller reels show a cropped card: keep the margin inside what is visible
         tags = ['-vf', 'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv'] if i_['bt709'] else []
         enc = subprocess.Popen([FF, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', f'{w}x{h}', '-r', i_['rate'], '-i', '-',
                                 '-i', str(track), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264'] + tags +
-                               ['-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high'] + aac + [str(out)], stdin=subprocess.PIPE)
+                               ['-preset', 'medium', '-crf', str(job.cfg.get('crf', 16)), '-pix_fmt', 'yuv420p', '-profile:v', 'high'] + aac + [str(out)], stdin=subprocess.PIPE)
         scene = None
         for n, f in enumerate(ec.yuv_frames(job.video, w, h)):
             if n < p['first']: scene = f; enc.stdin.write(f.tobytes()); continue
             k = n-p['first']; rgb = ec.render(cta, p, k, limit)
-            if (w, h) != (ec.W, ec.H): rgb = np.asarray(Image.fromarray(rgb).resize((w, h), Image.LANCZOS))
+            if w*ec.H != h*ec.W:                            # taller than 9:16: the card covers the frame and is cropped at the sides
+                sw = round(ec.W*h/ec.H); x0 = (sw-w)//2
+                rgb = np.asarray(Image.fromarray(rgb).resize((sw, h), Image.LANCZOS))[:, x0:x0+w]
+            elif (w, h) != (ec.W, ec.H): rgb = np.asarray(Image.fromarray(rgb).resize((w, h), Image.LANCZOS))
             card = ec.to_yuv(rgb)
             a = p['shares'][k] if k < len(p['shares']) else 1.0
             if a < 1: card = np.rint((1-a)*scene + a*card).astype(np.uint8)

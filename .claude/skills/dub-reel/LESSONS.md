@@ -69,8 +69,23 @@ In app lists, check **every** name. Gmail in particular gets dropped.
 - Notion sub-items are linked through the "Related back to Task manager" relation; the title property's name is
   empty, so query in "rows" mode to see names.
 
+## Taller than 9:16, 4K, and closing fades (W51 Hindi reels)
+- Reels that are taller than 9:16 (for example 720x1608) now work: the card is scaled to the height and cropped at the sides.
+- 4K reels (2160x3840) re-encode every frame. Set `"crf": 21` in `job.json` to keep each file near 60 MB
+  (the default 16 gives files as big as the source). Keep about 15 GB of disk free.
+- Some reels end with a one-frame fade to black on the last frame; end-card detection now treats it as part of the card.
+  If a build prints a file as big as the source and no "end card reads" line, detection found no end card: check this first.
+- Set `"first_line_earliest"` in `job.json` to the real first start; the default 0.25 s moves a later first line to 0.25 s.
+- Real line starts come from the pause list that `prepare` prints (pauses of 1.5 s or more split lines), not from the
+  transcript's timestamps. Check the speaker with a pitch check before choosing male or female: the transcriber's
+  M/F label was wrong for one reel.
+- The original end cards of older reels show 4.6/5 and 1 Cr+ downloads; the CTA clips show 4.7/5 and 10L+.
+  Tell the user before delivering.
+- If `voices` stops with a network error (URLError), run it again; finished languages are kept.
+
 ## Done before (videos are not in this repo)
 Telugu-source reels into Hindi, Tamil, Kannada and Malayalam (bus delay, food delivery, hostel, petrol, traffic,
 onions); Rain delay into Marathi and Bengali; a W48 Marathi/Bengali set; W48 Telugu "Lift tomato" and
 "Tomato on scooty" (12 videos); W48 "Sandeep V9" five reels (30 videos, delivered to Drive and Notion);
 W49 Hostel food Upma, Hindi to Tamil.
+W51 Hindi WhatsApp/Instagram chat reels (7) into Marathi and Bengali (14 videos).

@@ -27,7 +27,11 @@ def cta_frames(lang):
 def _stream(video, fmt, w, h):
     """Frames at w x h. Scales only when the video is another size (a 720x1280 reel is measured at 1080x1920)."""
     i_ = info(video); size = w*h*3 if fmt == 'rgb24' else w*h*3//2
-    scale = [] if (i_['width'], i_['height']) == (w, h) else ['-vf', f'scale={w}:{h}:flags=lanczos']
+    if (i_['width'], i_['height']) == (w, h): scale = []
+    elif i_['width']*h == i_['height']*w: scale = ['-vf', f'scale={w}:{h}:flags=lanczos']
+    else:                                   # taller than the target: scale to the height, centre, smear the side margins (the card was cropped there)
+        sw = round(i_['width']*h/i_['height']/2)*2; px = (w-sw)//2
+        scale = ['-vf', f'scale={sw}:{h}:flags=lanczos,pad={w}:{h}:{px}:0,fillborders=left={px}:right={w-sw-px}:mode=smear']
     pr = subprocess.Popen([FF, '-loglevel', 'quiet', '-i', str(video), '-map', '0:v:0'] + scale + ['-f', 'rawvideo', '-pix_fmt', fmt, '-'], stdout=subprocess.PIPE)
     try:
         while True:
@@ -75,16 +79,18 @@ def render(cta, p, k, limit=None):
 def analyse(video, source_lang):
     """Returns None when the video has no full-screen CTA card."""
     i_ = info(video)
-    if i_['width']*H != i_['height']*W: raise SystemExit('End-card swap expects a 9:16 video.')
+    if i_['width']*H > i_['height']*W: raise SystemExit('End-card swap expects a 9:16 video (or a taller one).')
     cta = cta_frames(source_lang)
     ref = _badges(np.asarray(Image.fromarray(cta[0]).resize((W, H), Image.LANCZOS))); rw = ref[1]-ref[0]+1
-    flat, boxes = [], []
+    flat, boxes, uniform = [], [], []
     for f in rgb_frames(video):
-        top = f[20:140, ::4].astype(np.float32); is_flat = bool(top.mean() > 225 and top.std() < 8); flat.append(is_flat)
+        top = f[20:140, ::4].astype(np.float32); is_flat = bool(top.mean() > 225 and top.std() < 8); flat.append(is_flat); uniform.append(bool(top.std() < 8))
         b = _badges(f) if is_flat else None
         if b is not None and not (0.9 < (b[1]-b[0]+1)/rw < 1.9): b = None
         boxes.append(b)
     n = len(flat); start = n-1
+    for j in range(n-1, max(n-4, 0), -1):          # a dimmed last frame (the editor's closing fade) still belongs to the card
+        if not flat[j] and uniform[j] and flat[j-1]: flat[j] = True
     if not flat[-1]: return None
     while start > 0 and flat[start-1]: start -= 1
     seen = [(i-start, b) for i, b in enumerate(boxes) if i >= start and b is not None]
